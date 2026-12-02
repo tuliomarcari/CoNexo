@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, nextTick } from 'vue';
 import axios from 'axios';
 import { API_URL } from './config';
 import Home from './components/Home.vue';
@@ -71,6 +71,20 @@ const deslogar = () => {
 const navegar = (pagina) => {
   paginaAtual.value = pagina;
   menuMobileAberto.value = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+const irParaSecao = async (secaoId) => {
+  const estavaNaHome = paginaAtual.value === 'home';
+  paginaAtual.value = 'home';
+  menuMobileAberto.value = false;
+  if (!estavaNaHome) {
+    await nextTick();
+  }
+  const el = document.getElementById(secaoId);
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 };
 
 const adicionarProjeto = async (projeto, callback) => {
@@ -161,6 +175,11 @@ onMounted(() => {
             @click="navegar('ideias')"
           >Ideias</button>
 
+          <button
+            class="cx-nav__link"
+            @click="irParaSecao('planos')"
+          >Planos</button>
+
           <!-- Nova Aba: Criar Loja -->
           <button
             class="cx-nav__link"
@@ -224,6 +243,7 @@ onMounted(() => {
         <button class="cx-nav-mobile__link" @click="navegar('home')">Início</button>
         <button class="cx-nav-mobile__link" @click="navegar('publicar')">Projetos</button>
         <button class="cx-nav-mobile__link" @click="navegar('ideias')">Ideias</button>
+        <button class="cx-nav-mobile__link" @click="irParaSecao('planos')">Planos</button>
         <button class="cx-nav-mobile__link cx-nav-mobile__link--primary" @click="navegar('criar-loja')">Criar Loja</button>
         <button v-if="usuarioLogado?.nivel === 'admin'" class="cx-nav-mobile__link cx-nav-mobile__link--admin" @click="navegar('admin')">Admin</button>
         

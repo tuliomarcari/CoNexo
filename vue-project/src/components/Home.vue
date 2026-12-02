@@ -83,6 +83,145 @@
       </div>
     </section>
 
+    <!-- ─── FUNCIONALIDADES PRINCIPAIS ───────────────────────────────────── -->
+    <section id="funcionalidades" class="features cx-section" aria-labelledby="features-title">
+      <div class="cx-container">
+        <div class="cx-section-header">
+          <span class="cx-label">Ecossistema</span>
+          <h2 id="features-title" class="cx-section-title">Funcionalidades Principais da Plataforma</h2>
+          <p class="cx-section-sub">
+            Uma estrutura completa para organizar perfis, validar oportunidades e conduzir conexões com segurança.
+          </p>
+        </div>
+
+        <div class="features__grid">
+          <article class="feature-card" v-for="pillar in platformPillars" :key="pillar.id">
+            <div class="feature-card__icon" aria-hidden="true">
+              <!-- Cadastro e Perfis -->
+              <svg v-if="pillar.icon === 'users'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+              <!-- Publicação de Projetos -->
+              <svg v-else-if="pillar.icon === 'layers'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="12" y1="18" x2="12" y2="12" />
+                <line x1="9" y1="15" x2="15" y2="15" />
+              </svg>
+              <!-- Busca Inteligente -->
+              <svg v-else-if="pillar.icon === 'search'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                <line x1="11" y1="8" x2="11" y2="14" />
+                <line x1="8" y1="11" x2="14" y2="11" />
+              </svg>
+              <!-- Comunicação -->
+              <svg v-else-if="pillar.icon === 'message'" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                <line x1="8" y1="9" x2="16" y2="9" />
+                <line x1="8" y1="13" x2="13" y2="13" />
+              </svg>
+              <!-- Administração e Segurança -->
+              <svg v-else width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <polyline points="9 12 11 14 15 10" />
+              </svg>
+            </div>
+            <div class="feature-card__body">
+              <h3>{{ pillar.title }}</h3>
+              <p>{{ pillar.description }}</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── MODELO DE NEGÓCIO E PLANOS (B2B2C) ────────────────────────────── -->
+    <section id="planos" class="plans cx-section" aria-labelledby="plans-title">
+      <div class="cx-container">
+        <div class="cx-section-header">
+          <span class="cx-label">Sustentabilidade Financeira &amp; Modelo B2B2C</span>
+          <h2 id="plans-title" class="cx-section-title">Modelo de Negócio e Planos</h2>
+          <p class="cx-section-sub">
+            Estrutura desenhada para atrair comunidade de forma gratuita e gerar receita recorrente com empresas, empreendedores e investidores qualificados.
+          </p>
+        </div>
+
+        <div class="plans__grid">
+          <article
+            class="plan-card"
+            :class="{ 'plan-card--featured': plan.featured }"
+            v-for="plan in businessPlans"
+            :key="plan.id"
+          >
+            <div class="plan-card__top">
+              <div class="plan-card__badges">
+                <span class="plan-card__segment">{{ plan.segment }}</span>
+                <span v-if="plan.highlightBadge" class="plan-card__highlight-tag">{{ plan.highlightBadge }}</span>
+              </div>
+              <h3 class="plan-card__title">{{ plan.title }}</h3>
+              <div class="plan-card__tier">
+                <strong>{{ plan.modelLabel }}</strong>
+                <span>{{ plan.modelSub }}</span>
+              </div>
+              <p class="plan-card__desc">{{ plan.description }}</p>
+            </div>
+
+            <ul class="plan-card__features">
+              <li v-for="(feat, idx) in plan.features" :key="idx">
+                <svg class="plan-card__check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>{{ feat }}</span>
+              </li>
+            </ul>
+
+            <div class="plan-card__foot">
+              <button
+                type="button"
+                class="plan-card__cta"
+                :class="{ 'plan-card__cta--primary': plan.featured }"
+                @click="$emit('navegar', plan.route)"
+              >
+                {{ plan.ctaLabel }}
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Tabela Comparativa Estruturada B2B2C -->
+        <div class="plans-compare">
+          <div class="plans-compare__header">
+            <h3>Comparativo Estratégico de Monetização (B2B2C)</h3>
+            <p>Como cada perfil contribui para o crescimento orgânico e a sustentabilidade financeira da CoNexo.</p>
+          </div>
+          <div class="plans-compare__table-wrap">
+            <table class="plans-compare__table">
+              <thead>
+                <tr>
+                  <th scope="col">Dimensão</th>
+                  <th scope="col">Usuários Comuns</th>
+                  <th scope="col">Empresas e Empreendedores</th>
+                  <th scope="col">Investidores</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="row in comparisonRows" :key="row.dimension">
+                  <th scope="row" class="plans-compare__dim">{{ row.dimension }}</th>
+                  <td data-label="Usuários Comuns">{{ row.community }}</td>
+                  <td data-label="Empresas e Empreendedores">{{ row.entrepreneurs }}</td>
+                  <td data-label="Investidores">{{ row.investors }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ─── PROJETOS EM DESTAQUE ──────────────────────────────────────────── -->
     <section class="projects cx-section cx-section--alt" aria-labelledby="projects-title">
       <div class="cx-container">
@@ -335,6 +474,127 @@ const steps = [
   {
     title: 'Conecte e negocie',
     text: 'Investidores acessam projetos aprovados e iniciam conversas diretas com os empreendedores por WhatsApp ou e-mail.'
+  }
+];
+
+const platformPillars = [
+  {
+    id: 'cadastro',
+    icon: 'users',
+    title: 'Cadastro e Perfis',
+    description: 'Estrutura dedicada para diferenciar investidores, empreendedores e empresas, personalizando jornadas e permissões na plataforma.'
+  },
+  {
+    id: 'publicacao',
+    icon: 'layers',
+    title: 'Publicação de Projetos',
+    description: 'Fluxo objetivo para empreendedores apresentarem suas ideias, metas de captação, participação societária e diferenciais de negócio.'
+  },
+  {
+    id: 'busca',
+    icon: 'search',
+    title: 'Busca Inteligente',
+    description: 'Descoberta ágil de projetos por segmento de mercado, localização geográfica e critérios alinhados ao interesse de cada participante.'
+  },
+  {
+    id: 'comunicacao',
+    icon: 'message',
+    title: 'Comunicação',
+    description: 'Ambiente seguro e centralizado para investidores e empreendedores conversarem, tirarem dúvidas e avançarem em negociações.'
+  },
+  {
+    id: 'seguranca',
+    icon: 'shield',
+    title: 'Administração e Segurança',
+    description: 'Análise criteriosa de projetos antes da publicação, moderação contínua e proteção rigorosa dos dados dos usuários.'
+  }
+];
+
+const businessPlans = [
+  {
+    id: 'comunidade',
+    segment: 'B2C · Comunidade',
+    title: 'Usuários Comuns',
+    modelLabel: 'Plano Gratuito',
+    modelSub: 'Comunidade e validação',
+    description: 'Acesso gratuito às funcionalidades de interação, visualização e votação de ideias e projetos para construir comunidade e engajamento inicial.',
+    features: [
+      'Acesso aberto às ideias e projetos aprovados',
+      'Votação e interação para validação social',
+      'Proposição de ideias para feedback da rede',
+      'Base orgânica que impulsiona o efeito de rede'
+    ],
+    ctaLabel: 'Explorar comunidade',
+    route: 'ideias',
+    featured: false
+  },
+  {
+    id: 'empreendedores',
+    segment: 'B2B · Captação',
+    highlightBadge: 'Receita Recorrente',
+    title: 'Empresas e Empreendedores',
+    modelLabel: 'Assinatura Mensal',
+    modelSub: 'Visibilidade e captação',
+    description: 'Assinatura mensal para divulgar projetos, destacar oportunidades de captação e alcançar investidores qualificados com posicionamento estratégico.',
+    features: [
+      'Divulgação estruturada de projetos e metas',
+      'Destaque para oportunidades de captação',
+      'Exposição direta a investidores qualificados',
+      'Acompanhamento de validação e interesse'
+    ],
+    ctaLabel: 'Publicar projeto',
+    route: 'publicar',
+    featured: true
+  },
+  {
+    id: 'investidores',
+    segment: 'B2C · Capital',
+    title: 'Investidores',
+    modelLabel: 'Plano Premium',
+    modelSub: 'Inteligência e acesso exclusivo',
+    description: 'Plano premium para acessar relatórios completos, filtros avançados, contato direto ilimitado e oportunidades exclusivas de investimento.',
+    features: [
+      'Relatórios completos de projetos e métricas',
+      'Filtros avançados por segmento e localização',
+      'Contato direto ilimitado com empreendedores',
+      'Acesso prioritário a oportunidades exclusivas'
+    ],
+    ctaLabel: 'Ver oportunidades',
+    route: 'publicar',
+    featured: false
+  }
+];
+
+const comparisonRows = [
+  {
+    dimension: 'Modelo de Acesso',
+    community: 'Gratuito / Comunidade',
+    entrepreneurs: 'Assinatura Mensal',
+    investors: 'Plano Premium'
+  },
+  {
+    dimension: 'Função no Ecossistema',
+    community: 'Engajamento, votação e validação social',
+    entrepreneurs: 'Divulgação de projetos e captação',
+    investors: 'Análise estratégica e aporte de capital'
+  },
+  {
+    dimension: 'Visibilidade e Descoberta',
+    community: 'Visualização padrão de projetos públicos',
+    entrepreneurs: 'Destaque de oportunidades de captação',
+    investors: 'Filtros avançados e oportunidades exclusivas'
+  },
+  {
+    dimension: 'Relatórios e Contato',
+    community: 'Interação e comentários comunitários',
+    entrepreneurs: 'Alcance a investidores qualificados',
+    investors: 'Relatórios completos e contato direto ilimitado'
+  },
+  {
+    dimension: 'Impacto na Sustentabilidade',
+    community: 'Aquisição orgânica e tração da base',
+    entrepreneurs: 'Receita mensal recorrente (MRR)',
+    investors: 'Monetização de alto valor agregado'
   }
 ];
 
@@ -680,6 +940,315 @@ onUnmounted(() => {
   line-height: 1.75;
 }
 
+/* ─── Funcionalidades Principais ────────────────────────────────────────────── */
+.features {
+  background: var(--cx-bg);
+  border-top: 1px solid var(--cx-border-soft);
+  border-bottom: 1px solid var(--cx-border-soft);
+  scroll-margin-top: var(--cx-navbar-h);
+}
+
+.features__grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--cx-space-6);
+}
+
+.feature-card {
+  grid-column: span 2;
+  background: var(--cx-surface);
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-xl);
+  padding: var(--cx-space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cx-space-5);
+  transition: border-color var(--cx-transition-base), box-shadow var(--cx-transition-base), transform var(--cx-transition-base);
+}
+
+.feature-card:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+.feature-card:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+
+.feature-card:hover {
+  border-color: rgba(13, 156, 110, 0.35);
+  box-shadow: var(--cx-shadow-md);
+  transform: translateY(-2px);
+}
+
+.feature-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--cx-radius-lg);
+  background: var(--cx-primary-light);
+  border: 1px solid rgba(13, 156, 110, 0.18);
+  color: var(--cx-primary-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.feature-card__body h3 {
+  font-size: var(--cx-text-lg);
+  font-weight: 700;
+  color: var(--cx-text);
+  margin-bottom: var(--cx-space-2);
+  letter-spacing: -0.01em;
+}
+
+.feature-card__body p {
+  font-size: var(--cx-text-sm);
+  color: var(--cx-text-2);
+  line-height: 1.7;
+}
+
+/* ─── Modelo de Negócio e Planos (B2B2C) ────────────────────────────────────── */
+.plans {
+  background: var(--cx-surface);
+  scroll-margin-top: var(--cx-navbar-h);
+}
+
+.plans__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--cx-space-6);
+  align-items: stretch;
+}
+
+.plan-card {
+  background: var(--cx-bg);
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-xl);
+  padding: var(--cx-space-8);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: border-color var(--cx-transition-base), box-shadow var(--cx-transition-base);
+}
+
+.plan-card:hover {
+  border-color: rgba(13, 156, 110, 0.3);
+  box-shadow: var(--cx-shadow-md);
+}
+
+.plan-card--featured {
+  background: var(--cx-surface);
+  border: 2px solid var(--cx-primary);
+  box-shadow: var(--cx-shadow-lg);
+}
+
+.plan-card--featured:hover {
+  border-color: var(--cx-primary-dark);
+  box-shadow: var(--cx-shadow-primary);
+}
+
+.plan-card__badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cx-space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--cx-space-4);
+}
+
+.plan-card__segment {
+  font-size: var(--cx-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cx-text-muted);
+}
+
+.plan-card__highlight-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cx-primary-dark);
+  background: var(--cx-primary-light);
+  border: 1px solid rgba(13, 156, 110, 0.25);
+  padding: 3px 10px;
+  border-radius: var(--cx-radius-full);
+}
+
+.plan-card__title {
+  font-size: var(--cx-text-xl);
+  font-weight: 800;
+  color: var(--cx-text);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--cx-space-3);
+  line-height: 1.25;
+}
+
+.plan-card__tier {
+  padding-bottom: var(--cx-space-4);
+  margin-bottom: var(--cx-space-4);
+  border-bottom: 1px solid var(--cx-border-soft);
+}
+
+.plan-card__tier strong {
+  display: block;
+  font-size: var(--cx-text-2xl);
+  font-weight: 800;
+  color: var(--cx-primary-dark);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.plan-card__tier span {
+  display: block;
+  font-size: var(--cx-text-xs);
+  color: var(--cx-text-muted);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.plan-card__desc {
+  font-size: var(--cx-text-sm);
+  color: var(--cx-text-2);
+  line-height: 1.65;
+  margin-bottom: var(--cx-space-6);
+}
+
+.plan-card__features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--cx-space-3);
+  margin-bottom: var(--cx-space-8);
+  flex: 1;
+}
+
+.plan-card__features li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--cx-space-3);
+  font-size: var(--cx-text-sm);
+  color: var(--cx-text-2);
+  line-height: 1.5;
+}
+
+.plan-card__check {
+  color: var(--cx-primary);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.plan-card__foot {
+  padding-top: var(--cx-space-4);
+  border-top: 1px solid var(--cx-border-soft);
+}
+
+.plan-card__cta {
+  width: 100%;
+  padding: 11px 18px;
+  border-radius: var(--cx-radius-md);
+  font-family: var(--cx-font-sans);
+  font-size: var(--cx-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--cx-surface);
+  color: var(--cx-text);
+  border: 1px solid var(--cx-border);
+  transition: background var(--cx-transition-fast), border-color var(--cx-transition-fast), color var(--cx-transition-fast), box-shadow var(--cx-transition-fast);
+}
+
+.plan-card__cta:hover {
+  border-color: var(--cx-primary);
+  color: var(--cx-primary-dark);
+  background: var(--cx-primary-light);
+}
+
+.plan-card__cta--primary {
+  background: var(--cx-primary);
+  color: #ffffff;
+  border-color: var(--cx-primary);
+}
+
+.plan-card__cta--primary:hover {
+  background: var(--cx-primary-dark);
+  border-color: var(--cx-primary-dark);
+  color: #ffffff;
+  box-shadow: var(--cx-shadow-primary);
+}
+
+/* Tabela Comparativa B2B2C */
+.plans-compare {
+  margin-top: var(--cx-space-12);
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-xl);
+  background: var(--cx-surface);
+  overflow: hidden;
+}
+
+.plans-compare__header {
+  padding: var(--cx-space-6) var(--cx-space-8);
+  background: var(--cx-bg);
+  border-bottom: 1px solid var(--cx-border);
+}
+
+.plans-compare__header h3 {
+  font-size: var(--cx-text-lg);
+  font-weight: 700;
+  color: var(--cx-text);
+  margin-bottom: 4px;
+}
+
+.plans-compare__header p {
+  font-size: var(--cx-text-sm);
+  color: var(--cx-text-muted);
+}
+
+.plans-compare__table-wrap {
+  width: 100%;
+}
+
+.plans-compare__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.plans-compare__table thead th {
+  padding: var(--cx-space-4) var(--cx-space-6);
+  font-size: var(--cx-text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cx-text-muted);
+  background: var(--cx-surface);
+  border-bottom: 1px solid var(--cx-border);
+}
+
+.plans-compare__table tbody tr {
+  border-bottom: 1px solid var(--cx-border-soft);
+}
+
+.plans-compare__table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.plans-compare__dim {
+  padding: var(--cx-space-4) var(--cx-space-6);
+  font-size: var(--cx-text-sm);
+  font-weight: 600;
+  color: var(--cx-text);
+  width: 22%;
+}
+
+.plans-compare__table tbody td {
+  padding: var(--cx-space-4) var(--cx-space-6);
+  font-size: var(--cx-text-sm);
+  color: var(--cx-text-2);
+  line-height: 1.55;
+  vertical-align: top;
+}
+
 /* ─── Projetos ──────────────────────────────────────────────────────────────── */
 .projects__grid {
   display: grid;
@@ -1012,6 +1581,60 @@ onUnmounted(() => {
     justify-content: center;
   }
   .how__steps { grid-template-columns: 1fr; }
+  .features__grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .feature-card,
+  .feature-card:nth-child(4),
+  .feature-card:nth-child(5) {
+    grid-column: span 1;
+  }
+  .feature-card:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+  .plans__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .plans-compare__header {
+    padding: var(--cx-space-6);
+  }
+  .plans-compare__table thead {
+    display: none;
+  }
+  .plans-compare__table,
+  .plans-compare__table tbody,
+  .plans-compare__table tr,
+  .plans-compare__table th,
+  .plans-compare__table td {
+    display: block;
+    width: 100%;
+  }
+  .plans-compare__table tbody tr {
+    padding: var(--cx-space-4) var(--cx-space-6);
+    border-bottom: 1px solid var(--cx-border);
+  }
+  .plans-compare__dim {
+    padding: 0 0 var(--cx-space-3) 0;
+    font-size: var(--cx-text-base);
+    color: var(--cx-primary-dark);
+  }
+  .plans-compare__table tbody td {
+    padding: var(--cx-space-2) 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .plans-compare__table tbody td::before {
+    content: attr(data-label);
+    font-size: var(--cx-text-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cx-text-muted);
+  }
 }
 
 @media (max-width: 640px) {
@@ -1069,6 +1692,24 @@ onUnmounted(() => {
   }
   .cx-footer__inner { flex-direction: column; text-align: center; }
   .how__step { padding: var(--cx-space-6); }
+  .features__grid {
+    grid-template-columns: 1fr;
+  }
+  .feature-card,
+  .feature-card:nth-child(4),
+  .feature-card:nth-child(5) {
+    grid-column: span 1;
+  }
+  .feature-card,
+  .plan-card {
+    padding: var(--cx-space-6);
+  }
+  .plans-compare__header {
+    padding: var(--cx-space-4);
+  }
+  .plans-compare__table tbody tr {
+    padding: var(--cx-space-4);
+  }
 }
 
 .home-card-img-badge {
