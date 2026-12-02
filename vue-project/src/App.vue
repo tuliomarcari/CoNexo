@@ -11,9 +11,11 @@ import AdminPainel from './components/AdminPainel.vue';
 import CriarLojaView from './components/CriarLojaView.vue';
 import CheckoutPlano from './components/CheckoutPlano.vue';
 import CentralConversasModal from './components/CentralConversasModal.vue';
+import { lerAssinaturaDemoLocal, salvarAssinaturaDemoLocal } from './utils/visibilidadeProjeto';
 
 const paginaAtual = ref('home');
 const planoCheckout = ref('mensal');
+const assinanteDemo = ref(false);
 const listaProjetos = ref([]);
 const listaIdeias = ref([]);
 const usuarioLogado = ref(null);
@@ -100,6 +102,16 @@ const abrirCheckoutPlano = (planoKey) => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
+const toggleAssinanteDemo = () => {
+  assinanteDemo.value = !assinanteDemo.value;
+  salvarAssinaturaDemoLocal(assinanteDemo.value);
+};
+
+const ativarAssinaturaDemo = () => {
+  assinanteDemo.value = true;
+  salvarAssinaturaDemoLocal(true);
+};
+
 const adicionarProjeto = async (projeto, callback) => {
   try {
     const projetoComStatus = { ...projeto, status: 'pendente' };
@@ -141,6 +153,7 @@ const deletarItem = async (tipo, id) => {
 };
 
 onMounted(() => {
+  assinanteDemo.value = lerAssinaturaDemoLocal();
   const usuarioSalvo = localStorage.getItem('usuario');
   if (usuarioSalvo) {
     try {
@@ -285,6 +298,7 @@ onMounted(() => {
         v-if="paginaAtual === 'home'"
         :projetos="listaProjetos"
         :user="usuarioLogado"
+        :assinanteDemo="assinanteDemo"
         @navegar="navegar"
         @assinar-plano="abrirCheckoutPlano"
       />
@@ -295,6 +309,7 @@ onMounted(() => {
         @voltar-planos="irParaSecao('planos')"
         @voltar-home="navegar('home')"
         @navegar="navegar"
+        @assinatura-ativada="ativarAssinaturaDemo"
       />
       <Login
         v-if="paginaAtual === 'login'"
@@ -309,9 +324,12 @@ onMounted(() => {
         v-if="paginaAtual === 'publicar'"
         :projetos="listaProjetos"
         :user="usuarioLogado"
+        :assinanteDemo="assinanteDemo"
         @salvar="adicionarProjeto"
         @excluir="id => deletarItem('projeto', id)"
         @abrir-chat="p => abrirCentralConversas(p)"
+        @toggle-assinante-demo="toggleAssinanteDemo"
+        @ir-para-planos="irParaSecao('planos')"
       />
       <Ideias
         v-if="paginaAtual === 'ideias'"

@@ -306,11 +306,27 @@
             </div>
 
             <header class="project-card__head">
-              <span class="project-card__badge">{{ p.nicho || 'Geral' }}</span>
+              <div class="project-card__badges">
+                <span class="project-card__badge">{{ p.nicho || 'Geral' }}</span>
+                <span
+                  v-if="ehProjetoExclusivo(p)"
+                  class="project-card__exclusive-badge"
+                  title="Disponível exclusivamente para assinantes dos planos Mensal ou Premium"
+                >
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  Exclusivo Assinantes
+                </span>
+              </div>
               <span class="project-card__location">{{ p.cidade }}, {{ p.estado }}</span>
             </header>
             <h3 class="project-card__title">{{ p.empresa }}</h3>
             <p class="project-card__desc">{{ p.descricao }}</p>
+            <p v-if="ehProjetoExclusivo(p) && !assinanteDemo" class="project-card__exclusive-note">
+              Acesso completo nos Planos Mensal ou Premium.
+            </p>
             <footer class="project-card__foot">
               <div class="project-card__meta">
                 <div class="project-card__meta-item">
@@ -386,10 +402,12 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import axios from 'axios';
 import { API_URL } from '../config';
+import { ehProjetoExclusivo } from '../utils/visibilidadeProjeto';
 
 const props = defineProps({
   projetos: { type: Array, default: () => [] },
-  user: { type: Object, default: null }
+  user: { type: Object, default: null },
+  assinanteDemo: { type: Boolean, default: false }
 });
 
 const emit = defineEmits(['navegar', 'assinar-plano']);
@@ -1350,7 +1368,16 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--cx-space-2);
+  flex-wrap: wrap;
   margin-bottom: var(--cx-space-4);
+}
+
+.project-card__badges {
+  display: flex;
+  align-items: center;
+  gap: var(--cx-space-2);
+  flex-wrap: wrap;
 }
 
 .project-card__badge {
@@ -1362,6 +1389,30 @@ onUnmounted(() => {
   background: var(--cx-primary-light);
   padding: 3px 10px;
   border-radius: var(--cx-radius-full);
+}
+
+.project-card__exclusive-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--cx-primary-dark);
+  background: var(--cx-primary-light);
+  border: 1px solid rgba(13, 156, 110, 0.3);
+  padding: 3px 9px;
+  border-radius: var(--cx-radius-full);
+}
+
+.project-card__exclusive-note {
+  font-size: var(--cx-text-xs);
+  font-weight: 600;
+  color: var(--cx-primary-dark);
+  background: var(--cx-primary-light);
+  border: 1px solid rgba(13, 156, 110, 0.2);
+  border-radius: var(--cx-radius-md);
+  padding: 6px 10px;
+  margin-bottom: var(--cx-space-4);
 }
 
 .project-card__location {

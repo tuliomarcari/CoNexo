@@ -138,6 +138,52 @@
                 <input id="proj-tel" v-model="novo.telefone" type="text" placeholder="+55 11 90000-0000" />
               </div>
 
+              <div class="cx-field">
+                <label id="proj-visibilidade-label">Visibilidade do projeto</label>
+                <div
+                  class="cx-visibility-group"
+                  role="radiogroup"
+                  aria-labelledby="proj-visibilidade-label"
+                >
+                  <label
+                    class="cx-visibility-option"
+                    :class="{ 'cx-visibility-option--active': novo.visibilidade === 'todos' }"
+                  >
+                    <input
+                      type="radio"
+                      name="visibilidade"
+                      value="todos"
+                      v-model="novo.visibilidade"
+                      class="cx-visibility-radio"
+                    />
+                    <span class="cx-visibility-content">
+                      <span class="cx-visibility-title">Visível para todos</span>
+                      <span class="cx-visibility-sub">Exibido abertamente na vitrine pública da plataforma.</span>
+                    </span>
+                  </label>
+
+                  <label
+                    class="cx-visibility-option"
+                    :class="{ 'cx-visibility-option--active': novo.visibilidade === 'pagantes' }"
+                  >
+                    <input
+                      type="radio"
+                      name="visibilidade"
+                      value="pagantes"
+                      v-model="novo.visibilidade"
+                      class="cx-visibility-radio"
+                    />
+                    <span class="cx-visibility-content">
+                      <span class="cx-visibility-title">Apenas pagantes (Planos Mensal ou Premium)</span>
+                      <span class="cx-visibility-sub">Destaque exclusivo para assinantes qualificados.</span>
+                    </span>
+                  </label>
+                </div>
+                <p class="cx-field-hint">
+                  Projetos exclusivos incentivam a assinatura dos planos Mensal e Premium na plataforma, valorizando o acesso dos investidores.
+                </p>
+              </div>
+
               <button type="submit" class="cx-submit">Publicar projeto</button>
             </form>
           </div>
@@ -145,7 +191,24 @@
 
         <!-- Lista de projetos -->
         <section class="page-list-col" aria-labelledby="list-title">
-          <h2 id="list-title" class="page-list-title">Projetos publicados</h2>
+          <div class="page-list-header">
+            <h2 id="list-title" class="page-list-title">Projetos publicados</h2>
+
+            <div class="demo-access-bar" role="region" aria-label="Simulação de nível de acesso">
+              <span class="demo-access-bar__status">
+                Modo demonstração:
+                <strong>{{ assinanteDemo ? 'Assinante (Mensal / Premium)' : 'Visitante / Gratuito' }}</strong>
+              </span>
+              <button
+                type="button"
+                class="demo-access-bar__btn"
+                :class="{ 'demo-access-bar__btn--active': assinanteDemo }"
+                @click="$emit('toggle-assinante-demo')"
+              >
+                {{ assinanteDemo ? 'Simular visitante' : 'Simular assinante' }}
+              </button>
+            </div>
+          </div>
 
           <!-- BARRA DE FILTROS DE PROJETOS -->
           <div class="filter-bar">
@@ -259,12 +322,53 @@
               </div>
 
               <header class="project-item__head">
-                <span class="project-item__badge">{{ p.nicho }}</span>
+                <div class="project-item__badges">
+                  <span class="project-item__badge">{{ p.nicho }}</span>
+                  <span
+                    v-if="ehProjetoExclusivo(p)"
+                    class="project-item__exclusive-badge"
+                    title="Visível exclusivamente para assinantes dos planos Mensal ou Premium"
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    Exclusivo Assinantes
+                  </span>
+                </div>
                 <span class="project-item__loc">{{ p.cidade }}, {{ p.estado }}</span>
               </header>
 
               <h3 class="project-item__title">{{ p.empresa }}</h3>
               <p class="project-item__desc">{{ p.descricao }}</p>
+
+              <!-- Aviso elegante quando projeto é exclusivo e visualização está em modo não-assinante -->
+              <div
+                v-if="ehProjetoExclusivo(p) && !assinanteDemo"
+                class="project-item__restricted"
+                role="note"
+              >
+                <div class="project-item__restricted-info">
+                  <strong>Projeto exclusivo para assinantes</strong>
+                  <span>Negociação direta e detalhes completos liberados nos Planos Mensal ou Premium.</span>
+                </div>
+                <div class="project-item__restricted-actions">
+                  <button
+                    type="button"
+                    class="project-item__restricted-btn"
+                    @click="$emit('ir-para-planos')"
+                  >
+                    Ver planos
+                  </button>
+                  <button
+                    type="button"
+                    class="project-item__restricted-btn project-item__restricted-btn--ghost"
+                    @click="$emit('toggle-assinante-demo')"
+                  >
+                    Testar como assinante
+                  </button>
+                </div>
+              </div>
 
               <footer class="project-item__foot">
                 <div class="project-item__financials">
@@ -309,7 +413,20 @@
                     </button>
                   </div>
 
-                  <button class="cx-btn-action" @click="abrirChat(p)">💬 Negociar / Chat</button>
+                  <button
+                    v-if="!ehProjetoExclusivo(p) || assinanteDemo"
+                    class="cx-btn-action"
+                    @click="abrirChat(p)"
+                  >💬 Negociar / Chat</button>
+                  <button
+                    v-else
+                    type="button"
+                    class="cx-btn-action cx-btn-action--locked"
+                    @click="$emit('ir-para-planos')"
+                    title="Disponível nos Planos Mensal ou Premium"
+                  >
+                    Assinar para negociar
+                  </button>
                   <button
                     v-if="user?.nivel === 'admin'"
                     class="cx-btn-action cx-btn-action--danger"
@@ -370,9 +487,14 @@
 import { ref, computed, nextTick } from 'vue';
 import axios from 'axios';
 import { API_URL } from '../config';
+import { ehProjetoExclusivo, salvarVisibilidadeProjetoLocal } from '../utils/visibilidadeProjeto';
 
-const props = defineProps(['projetos', 'user']);
-const emit = defineEmits(['salvar', 'excluir']);
+const props = defineProps({
+  projetos: { type: Array, default: () => [] },
+  user: { type: Object, default: null },
+  assinanteDemo: { type: Boolean, default: false }
+});
+const emit = defineEmits(['salvar', 'excluir', 'toggle-assinante-demo', 'ir-para-planos']);
 
 const novo = ref({
   empresa: '',
@@ -385,7 +507,8 @@ const novo = ref({
   valor: '',
   porcentagem: '',
   email_contato: '',
-  telefone: ''
+  telefone: '',
+  visibilidade: 'todos'
 });
 
 const estadosBR = [
@@ -599,6 +722,7 @@ const enviarProjeto = () => {
     usuario_id: props.user?.id,
     status: 'pendente'
   };
+  salvarVisibilidadeProjetoLocal(projetoFinal);
   emit('salvar', projetoFinal);
   novo.value = {
     empresa: '',
@@ -611,10 +735,10 @@ const enviarProjeto = () => {
     valor: '',
     porcentagem: '',
     email_contato: '',
-    telefone: ''
+    telefone: '',
+    visibilidade: 'todos'
   };
   cidades.value = [];
-  alert("Projeto enviado com sucesso! Ele aparecerá na lista assim que o administrador aprová-lo.");
 };
 
 const votar = async (item, tipo) => {
@@ -750,7 +874,7 @@ const fecharChat = () => {
 .cx-form { display: flex; flex-direction: column; gap: var(--cx-space-4); }
 .cx-field { display: flex; flex-direction: column; gap: var(--cx-space-2); }
 .cx-field--grow { flex: 1; }
-.cx-field label { font-size: var(--cx-text-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cx-text-2); }
+.cx-field > label { font-size: var(--cx-text-xs); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cx-text-2); }
 .cx-field input, .cx-field textarea, .cx-field select { width: 100%; padding: 10px 12px; border: 1px solid var(--cx-border); border-radius: var(--cx-radius-md); font-size: var(--cx-text-sm); font-family: var(--cx-font-sans); color: var(--cx-text); background: var(--cx-bg); box-sizing: border-box; }
 .cx-file-input { padding: 8px !important; font-size: var(--cx-text-xs) !important; cursor: pointer; }
 .cx-img-preview { margin-top: 8px; position: relative; border-radius: 6px; overflow: hidden; border: 1px solid var(--cx-border); }
@@ -764,6 +888,233 @@ const fecharChat = () => {
 .cx-divider::before, .cx-divider::after { content: ''; flex: 1; height: 1px; background: var(--cx-border-soft); }
 .cx-submit { width: 100%; padding: 11px; background: var(--cx-primary); color: #fff; border: none; border-radius: var(--cx-radius-md); font-size: var(--cx-text-sm); font-weight: 600; font-family: var(--cx-font-sans); cursor: pointer; margin-top: var(--cx-space-2); }
 .cx-submit:hover { background: var(--cx-primary-dark); }
+
+/* ─── Campo Visibilidade do Projeto ─────────────────────────────────────────── */
+.cx-visibility-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cx-visibility-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-md);
+  background: var(--cx-bg);
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: border-color var(--cx-transition-fast), background var(--cx-transition-fast), box-shadow var(--cx-transition-fast);
+}
+
+.cx-visibility-option:hover {
+  border-color: rgba(13, 156, 110, 0.45);
+}
+
+.cx-visibility-option--active {
+  border-color: var(--cx-primary);
+  background: var(--cx-primary-light);
+  box-shadow: 0 0 0 2px var(--cx-primary-alpha);
+}
+
+.cx-visibility-radio {
+  width: 16px !important;
+  height: 16px !important;
+  margin-top: 2px;
+  accent-color: var(--cx-primary);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.cx-visibility-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cx-visibility-title {
+  font-size: var(--cx-text-sm);
+  font-weight: 600;
+  color: var(--cx-text);
+  line-height: 1.3;
+  text-transform: none;
+}
+
+.cx-visibility-sub {
+  font-size: var(--cx-text-xs);
+  font-weight: 400;
+  color: var(--cx-text-muted);
+  line-height: 1.4;
+  text-transform: none;
+}
+
+.cx-field-hint {
+  font-size: var(--cx-text-xs);
+  color: var(--cx-text-muted);
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+/* ─── Cabeçalho da Lista & Barra Demo ───────────────────────────────────────── */
+.page-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cx-space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--cx-space-6);
+}
+
+.page-list-header .page-list-title {
+  margin-bottom: 0;
+}
+
+.demo-access-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cx-space-3);
+  background: var(--cx-surface);
+  border: 1px solid var(--cx-border);
+  border-radius: var(--cx-radius-full);
+  padding: 5px 6px 5px 14px;
+  flex-wrap: wrap;
+}
+
+.demo-access-bar__status {
+  font-size: var(--cx-text-xs);
+  color: var(--cx-text-muted);
+}
+
+.demo-access-bar__status strong {
+  color: var(--cx-text);
+  font-weight: 700;
+}
+
+.demo-access-bar__btn {
+  background: var(--cx-primary-light);
+  color: var(--cx-primary-dark);
+  border: 1px solid rgba(13, 156, 110, 0.25);
+  padding: 5px 12px;
+  border-radius: var(--cx-radius-full);
+  font-family: var(--cx-font-sans);
+  font-size: var(--cx-text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--cx-transition-fast), color var(--cx-transition-fast);
+}
+
+.demo-access-bar__btn:hover,
+.demo-access-bar__btn--active {
+  background: var(--cx-primary);
+  color: #ffffff;
+  border-color: var(--cx-primary);
+}
+
+.project-item__badges {
+  display: flex;
+  align-items: center;
+  gap: var(--cx-space-2);
+  flex-wrap: wrap;
+}
+
+.project-item__exclusive-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--cx-text-xs);
+  font-weight: 700;
+  color: var(--cx-primary-dark);
+  background: var(--cx-primary-light);
+  border: 1px solid rgba(13, 156, 110, 0.3);
+  padding: 3px 10px;
+  border-radius: var(--cx-radius-full);
+}
+
+.project-item__restricted {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cx-space-4);
+  flex-wrap: wrap;
+  background: var(--cx-bg);
+  border: 1px solid rgba(13, 156, 110, 0.25);
+  border-left: 3px solid var(--cx-primary);
+  border-radius: var(--cx-radius-lg);
+  padding: var(--cx-space-3) var(--cx-space-4);
+  margin-bottom: var(--cx-space-5);
+}
+
+.project-item__restricted-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.project-item__restricted-info strong {
+  font-size: var(--cx-text-xs);
+  font-weight: 700;
+  color: var(--cx-primary-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.project-item__restricted-info span {
+  font-size: var(--cx-text-xs);
+  color: var(--cx-text-2);
+  line-height: 1.45;
+}
+
+.project-item__restricted-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--cx-space-2);
+  flex-wrap: wrap;
+}
+
+.project-item__restricted-btn {
+  padding: 6px 12px;
+  border-radius: var(--cx-radius-md);
+  font-family: var(--cx-font-sans);
+  font-size: var(--cx-text-xs);
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--cx-primary);
+  color: #ffffff;
+  border: 1px solid var(--cx-primary);
+  transition: background var(--cx-transition-fast), color var(--cx-transition-fast);
+}
+
+.project-item__restricted-btn:hover {
+  background: var(--cx-primary-dark);
+  border-color: var(--cx-primary-dark);
+}
+
+.project-item__restricted-btn--ghost {
+  background: var(--cx-surface);
+  color: var(--cx-primary-dark);
+  border-color: rgba(13, 156, 110, 0.35);
+}
+
+.project-item__restricted-btn--ghost:hover {
+  background: var(--cx-primary-light);
+}
+
+.cx-btn-action--locked {
+  border-color: rgba(13, 156, 110, 0.35);
+  color: var(--cx-primary-dark);
+  background: var(--cx-primary-light);
+}
+
+.cx-btn-action--locked:hover {
+  background: var(--cx-primary);
+  color: #ffffff;
+}
 
 .page-list-title { font-size: var(--cx-text-xl); font-weight: 700; color: var(--cx-text); margin-bottom: var(--cx-space-6); }
 .project-list { display: flex; flex-direction: column; gap: var(--cx-space-4); }

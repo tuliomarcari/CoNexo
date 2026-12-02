@@ -274,7 +274,7 @@ const props = defineProps({
   }
 });
 
-defineEmits(['voltar-planos', 'voltar-home', 'navegar']);
+const emit = defineEmits(['voltar-planos', 'voltar-home', 'navegar', 'assinatura-ativada']);
 
 const PLANOS_CHECKOUT = {
   mensal: {
@@ -357,6 +357,7 @@ const copiarCodigoPix = async () => {
 
 const confirmarPagamento = () => {
   pagamentoConfirmado.value = true;
+  emit('assinatura-ativada', planoAtual.value.id);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
