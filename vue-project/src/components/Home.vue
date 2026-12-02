@@ -184,9 +184,9 @@
                 type="button"
                 class="plan-card__cta"
                 :class="{ 'plan-card__cta--primary': plan.featured }"
-                @click="$emit('navegar', plan.route)"
+                @click="acionarPlano(plan)"
               >
-                {{ plan.ctaLabel }}
+                {{ user && plan.authCtaLabel ? plan.authCtaLabel : plan.ctaLabel }}
               </button>
             </div>
           </article>
@@ -392,7 +392,15 @@ const props = defineProps({
   user: { type: Object, default: null }
 });
 
-defineEmits(['navegar']);
+const emit = defineEmits(['navegar', 'assinar-plano']);
+
+const acionarPlano = (plan) => {
+  if (props.user && plan.checkoutKey) {
+    emit('assinar-plano', plan.checkoutKey);
+    return;
+  }
+  emit('navegar', plan.route);
+};
 
 const proximaImagem = (item) => {
   if (!item || !item.imagens || item.imagens.length <= 1) return;
@@ -543,6 +551,8 @@ const businessPlans = [
       'Acompanhamento de validação e interesse'
     ],
     ctaLabel: 'Publicar projeto',
+    authCtaLabel: 'Assinar Plano Mensal',
+    checkoutKey: 'mensal',
     route: 'publicar',
     featured: true
   },
@@ -560,6 +570,8 @@ const businessPlans = [
       'Acesso prioritário a oportunidades exclusivas'
     ],
     ctaLabel: 'Ver oportunidades',
+    authCtaLabel: 'Assinar Plano Premium',
+    checkoutKey: 'premium',
     route: 'publicar',
     featured: false
   }

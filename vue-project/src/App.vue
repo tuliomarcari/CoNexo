@@ -9,9 +9,11 @@ import Login from './components/Login.vue';
 import Cadastro from './components/Cadastro.vue';
 import AdminPainel from './components/AdminPainel.vue';
 import CriarLojaView from './components/CriarLojaView.vue';
+import CheckoutPlano from './components/CheckoutPlano.vue';
 import CentralConversasModal from './components/CentralConversasModal.vue';
 
 const paginaAtual = ref('home');
+const planoCheckout = ref('mensal');
 const listaProjetos = ref([]);
 const listaIdeias = ref([]);
 const usuarioLogado = ref(null);
@@ -85,6 +87,17 @@ const irParaSecao = async (secaoId) => {
   if (el) {
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+};
+
+const abrirCheckoutPlano = (planoKey) => {
+  if (!usuarioLogado.value) {
+    navegar('login');
+    return;
+  }
+  planoCheckout.value = planoKey === 'premium' ? 'premium' : 'mensal';
+  paginaAtual.value = 'checkout';
+  menuMobileAberto.value = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
 const adicionarProjeto = async (projeto, callback) => {
@@ -272,6 +285,15 @@ onMounted(() => {
         v-if="paginaAtual === 'home'"
         :projetos="listaProjetos"
         :user="usuarioLogado"
+        @navegar="navegar"
+        @assinar-plano="abrirCheckoutPlano"
+      />
+      <CheckoutPlano
+        v-if="paginaAtual === 'checkout' && usuarioLogado"
+        :planoId="planoCheckout"
+        :user="usuarioLogado"
+        @voltar-planos="irParaSecao('planos')"
+        @voltar-home="navegar('home')"
         @navegar="navegar"
       />
       <Login
